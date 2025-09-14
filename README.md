@@ -1,0 +1,1 @@
+# capturar2_foto
