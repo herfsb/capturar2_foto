@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title></title>
+<style>
+    body{
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        font-family:'Segoe UI', sans-serif;
+        background: linear-gradient(135deg,#6dd5fa,#2980b9);
+        margin:0;
+        height: 100vh;
+        padding:40px;
+        color:#fff;
+    }
+
+    h2{
+        margin:10px 0;
+        text-shadow:2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .container{
+        display:flex;
+        gap:20px;
+        flex-wrap: wrap;
+        justify-content:center;
+        margin-bottom:20px;
+    }
+    video,canvas{
+        border:3px solid #fff;
+        border-radius:12px;
+        width:320px;
+        height:240px;
+        object-fit:cover;
+        box-shadow:0 4px 15px rgba(0,0,0,0.3);
+        transition: transform 0.2s;
+    }
+
+    button{
+        padding:10px 20px;
+        border:none;
+        border-radius:8px;
+        background:#ff6b6b;
+        color:#fff;
+        font-weight:bold;
+        cursor:pointer;
+        transition: background 0.3s, transform 0.2s;
+        box-shadow:0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    button:hover:not(:disabled){
+        background:#ff4757;
+        transform: scale(1.05);
+    }
+
+    button:disabled{
+        background:#999;
+        cursor:not-allowed;
+    }
+
+</style>
+</head>
+<body>
+    <h2>Di "foto" para capturar</h2>
+    <div class="container">
+    <video id="v" autoplay playsinline></video>
+    <canvas id="c" width="320" height="240"></canvas></div>
+    <button id="b" disabled>Descargar</button>
+    
+    <script>
+    let v=document.getElementById("v"),c=document.getElementById("c"),x=c.getContext("2d"),b=document.getElementById("b");
+    navigator.mediaDevices.getUserMedia({video:true})
+    .then(s => v.srcObject = s)
+    .catch(err => alert("Error al acceder a la cámara: " + err.message));
+
+    b.onclick=()=>{let a=document.createElement("a");a.href=c.toDataURL();a.download="foto.png";a.click()};
+    function f(){x.drawImage(v,0,0,c.width,c.height);b.disabled=false}
+
+    let R=window.SpeechRecognition||webkitSpeechRecognition;
+    if(R){
+    let r=new R();
+    r.lang="es-ES";r.continuous=true;r.interimResults=true;
+    r.onresult=e=>{
+        let t=e.results[e.results.length-1][0].transcript.trim().toLowerCase();
+        if(t.includes("foto")) f();
+    };
+    r.onend=()=>r.start();
+    r.start();
+    }else alert("Tu navegador no soporta reconocimiento de voz.");
+    </script>
+</body>
+</html>
